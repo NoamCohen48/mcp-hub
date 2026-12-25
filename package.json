@@ -1,0 +1,21 @@
+{
+  "name": "mcp-hub",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "mcp-hub": "src/main.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.4",
+    "typescript": "^7.0.2"
+  },
+  "description": "Starts MCP servers only when the model needs them; exposes their real tools dynamically.",
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc -p ."
+  }
+}
