@@ -91,8 +91,18 @@ git clone https://github.com/NoamCohen48/mcp-hub && cd mcp-hub && bun install
 claude mcp add --scope user hub -- bun "$PWD/src/main.ts"
 ```
 
-Registered at user scope as `hub` (not as a plugin) so tool names stay short:
+Registered at user scope as `hub` so tool names stay short:
 a plugin's server would prefix every tool with `mcp__plugin_<plugin>_<server>__`.
+
+Or install it as a plugin, which updates with Claude Code's plugins:
+
+```sh
+claude plugin marketplace add NoamCohen48/claude-toolbox
+claude plugin install mcp-hub@claude-toolbox
+```
+
+Its tools are then named `mcp__plugin_mcp-hub_hub__…`. Use one way or the other,
+not both. The first start downloads the dependencies.
 
 Then remove the servers it now manages from Claude Code (`claude mcp remove
 <name> -s user`, or disable the plugin that provides one).

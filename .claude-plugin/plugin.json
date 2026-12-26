@@ -1,0 +1,14 @@
+{
+  "name": "mcp-hub",
+  "version": "1.1.0",
+  "description": "Starts MCP servers only when the model needs them. Needs Bun.",
+  "author": { "name": "noamc" },
+  "license": "MIT",
+  "mcpServers": {
+    "hub": {
+      "command": "bun",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/src/main.ts"],
+      "env": { "MCP_HUB_PREFIX": "mcp__plugin_mcp-hub_hub__" }
+    }
+  }
+}

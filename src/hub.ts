@@ -15,11 +15,12 @@ import { delimiter, join } from 'node:path'
 import { expand, loadConfig, type HubConfig, type ServerConfig } from './config.ts'
 import { log } from './log.ts'
 
-export const VERSION = '1.0.0'
+export const VERSION = '1.1.0'
 const SEP = '__'
-/** Anthropic's limit on a tool name, and what Claude Code puts before ours (`mcp__hub__`). */
+/** Anthropic's limit on a tool name, and what Claude Code puts before ours (`mcp__hub__`, longer when installed as a plugin). */
 const NAME_LIMIT = 64
-const PREFIX_LEN = Number(process.env.MCP_HUB_PREFIX_LEN ?? 'mcp__hub__'.length)
+const PREFIX = process.env.MCP_HUB_PREFIX ?? 'mcp__hub__'
+const PREFIX_LEN = Number(process.env.MCP_HUB_PREFIX_LEN ?? PREFIX.length)
 const STDERR_LINES = 40
 
 type Child = {
@@ -105,9 +106,9 @@ export class Hub {
       ...(rows.length ? rows : ['- (none configured)']),
       '',
       'When a task needs one of them, prefer it over other approaches (web search, shell workarounds): ' +
-        'call mcp__hub__hub_enable with {"server": "<name>"}. Its tools then appear as ' +
-        'mcp__hub__<server>__<tool> (load them with ToolSearch). mcp__hub__hub_discover lists servers and their known tools ' +
-        'without starting anything. Call mcp__hub__hub_disable when finished; idle servers also stop on their own.',
+        `call ${PREFIX}hub_enable with {"server": "<name>"}. Its tools then appear as ` +
+        `${PREFIX}<server>__<tool> (load them with ToolSearch). ${PREFIX}hub_discover lists servers and their known tools ` +
+        `without starting anything. Call ${PREFIX}hub_disable when finished; idle servers also stop on their own.`,
     ].join('\n')
   }
 
@@ -131,7 +132,7 @@ export class Hub {
       {
         name: 'hub_enable',
         description:
-          `Start an MCP server so its tools become available as mcp__hub__<server>__<tool>. Servers: ${this.serverSummary()}`,
+          `Start an MCP server so its tools become available as ${PREFIX}<server>__<tool>. Servers: ${this.serverSummary()}`,
         inputSchema: { type: 'object', properties: { server: { type: 'string' } }, required: ['server'] },
       },
       {
@@ -142,7 +143,7 @@ export class Hub {
       {
         name: 'hub_call',
         description:
-          "Call a tool of a hub server by its own name (starts the server if needed). Prefer the server's mcp__hub__<server>__<tool> tools; use this only when those are not available.",
+          `Call a tool of a hub server by its own name (starts the server if needed). Prefer the server's ${PREFIX}<server>__<tool> tools; use this only when those are not available.`,
         inputSchema: {
           type: 'object',
           properties: { server: { type: 'string' }, tool: { type: 'string' }, arguments: { type: 'object' } },
@@ -171,7 +172,7 @@ export class Hub {
             `${c.name} is running (${c.tools.length} tools). Call them as:\n` +
               [...c.names].map(([exposed, own]) => {
                 const t = c.tools.find(x => x.name === own)
-                return `- mcp__hub__${exposed}: ${firstLine(t?.description)}`
+                return `- ${PREFIX}${exposed}: ${firstLine(t?.description)}`
               }).join('\n') +
               '\nIf a tool is deferred, load it with ToolSearch first.',
           )
